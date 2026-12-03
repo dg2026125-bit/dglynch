@@ -62,3 +62,102 @@ st.markdown(
 )
 
 st.caption("여러분이 좋아하는 급식 메뉴에 하트를 보내 주세요! 💖")
+import streamlit as st
+
+# 페이지 기본 설정
+st.set_page_config(
+    page_title="두근두근 급식실",
+    page_icon="💗",
+    layout="centered"
+)
+
+# 앱 제목
+st.title("💗 두근두근 급식실")
+st.subheader("12월 3일(목) 점심 메뉴 🍚")
+st.write("좋아하는 메뉴에는 하트를, 아쉬운 메뉴에는 싫어요를 눌러 주세요!")
+
+# 오늘의 급식 메뉴
+menus = [
+    "친환경잡곡밥",
+    "꿀호떡",
+    "설렁탕",
+    "고등어무조림",
+    "시금치나물",
+    "미트볼데리야끼볶음",
+    "배추김치"
+]
+
+# 메뉴별 투표 수 초기화
+if "votes" not in st.session_state:
+    st.session_state.votes = {
+        menu: {"좋아요": 0, "싫어요": 0}
+        for menu in menus
+    }
+
+st.divider()
+
+# 메뉴별 좋아요 및 싫어요 버튼 표시
+for i, menu in enumerate(menus):
+
+    st.write(f"🍴 **{menu}**")
+
+    # 버튼을 2개 나란히 배치
+    col1, col2 = st.columns(2)
+
+    with col1:
+        # 좋아요 버튼
+        if st.button(
+            f"💗 좋아요 {st.session_state.votes[menu]['좋아요']}",
+            key=f"like_{i}",
+            use_container_width=True
+        ):
+            st.session_state.votes[menu]["좋아요"] += 1
+            st.rerun()
+
+    with col2:
+        # 싫어요 버튼
+        if st.button(
+            f"👎 싫어요 {st.session_state.votes[menu]['싫어요']}",
+            key=f"dislike_{i}",
+            use_container_width=True
+        ):
+            st.session_state.votes[menu]["싫어요"] += 1
+            st.rerun()
+
+    st.divider()
+
+# 전체 투표 결과 계산
+total_likes = sum(
+    st.session_state.votes[menu]["좋아요"]
+    for menu in menus
+)
+
+total_dislikes = sum(
+    st.session_state.votes[menu]["싫어요"]
+    for menu in menus
+)
+
+# 전체 투표 결과 표시
+st.subheader("📊 오늘의 급식 투표 결과")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.metric("💗 전체 좋아요", total_likes)
+
+with col2:
+    st.metric("👎 전체 싫어요", total_dislikes)
+
+st.divider()
+
+# 메뉴별 투표 결과 표시
+st.subheader("🏆 메뉴별 투표 현황")
+
+for menu in menus:
+    likes = st.session_state.votes[menu]["좋아요"]
+    dislikes = st.session_state.votes[menu]["싫어요"]
+
+    st.write(f"**{menu}**")
+    st.write(f"💗 {likes}개  |  👎 {dislikes}개")
+
+st.caption("맛있는 급식을 위해 솔직하게 투표해 주세요! 💕")
